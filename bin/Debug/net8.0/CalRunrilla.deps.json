@@ -1,0 +1,378 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "CalRunrilla/1.0.0": {
+        "dependencies": {
+          "NuGet.Package.Builder": "1.0.13",
+          "System.IO.Ports": "9.0.0-preview.2.24128.5",
+          "PrettyText": "1.0.0.0",
+          "Sentinel": "1.0.0.0"
+        },
+        "runtime": {
+          "CalRunrilla.dll": {}
+        }
+      },
+      "NuGet.Package.Builder/1.0.13": {},
+      "runtime.android-arm.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+        "runtimeTargets": {
+          "runtimes/android-arm/native/libSystem.IO.Ports.Native.so": {
+            "rid": "android-arm",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "runtime.android-arm64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+        "runtimeTargets": {
+          "runtimes/android-arm64/native/libSystem.IO.Ports.Native.so": {
+            "rid": "android-arm64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "runtime.android-x64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+        "runtimeTargets": {
+          "runtimes/android-x64/native/libSystem.IO.Ports.Native.so": {
+            "rid": "android-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "runtime.android-x86.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+        "runtimeTargets": {
+          "runtimes/android-x86/native/libSystem.IO.Ports.Native.so": {
+            "rid": "android-x86",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "runtime.linux-arm.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+        "runtimeTargets": {
+          "runtimes/linux-arm/native/libSystem.IO.Ports.Native.so": {
+            "rid": "linux-arm",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "runtime.linux-arm64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+        "runtimeTargets": {
+          "runtimes/linux-arm64/native/libSystem.IO.Ports.Native.so": {
+            "rid": "linux-arm64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "runtime.linux-bionic-arm64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+        "runtimeTargets": {
+          "runtimes/linux-bionic-arm64/native/libSystem.IO.Ports.Native.so": {
+            "rid": "linux-bionic-arm64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "runtime.linux-bionic-x64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+        "runtimeTargets": {
+          "runtimes/linux-bionic-x64/native/libSystem.IO.Ports.Native.so": {
+            "rid": "linux-bionic-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "runtime.linux-musl-arm.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+        "runtimeTargets": {
+          "runtimes/linux-musl-arm/native/libSystem.IO.Ports.Native.so": {
+            "rid": "linux-musl-arm",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "runtime.linux-musl-arm64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+        "runtimeTargets": {
+          "runtimes/linux-musl-arm64/native/libSystem.IO.Ports.Native.so": {
+            "rid": "linux-musl-arm64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "runtime.linux-musl-x64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+        "runtimeTargets": {
+          "runtimes/linux-musl-x64/native/libSystem.IO.Ports.Native.so": {
+            "rid": "linux-musl-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "runtime.linux-x64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+        "runtimeTargets": {
+          "runtimes/linux-x64/native/libSystem.IO.Ports.Native.so": {
+            "rid": "linux-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "runtime.maccatalyst-arm64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+        "runtimeTargets": {
+          "runtimes/maccatalyst-arm64/native/libSystem.IO.Ports.Native.dylib": {
+            "rid": "maccatalyst-arm64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "runtime.maccatalyst-x64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+        "runtimeTargets": {
+          "runtimes/maccatalyst-x64/native/libSystem.IO.Ports.Native.dylib": {
+            "rid": "maccatalyst-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+        "dependencies": {
+          "runtime.android-arm.runtime.native.System.IO.Ports": "9.0.0-preview.2.24128.5",
+          "runtime.android-arm64.runtime.native.System.IO.Ports": "9.0.0-preview.2.24128.5",
+          "runtime.android-x64.runtime.native.System.IO.Ports": "9.0.0-preview.2.24128.5",
+          "runtime.android-x86.runtime.native.System.IO.Ports": "9.0.0-preview.2.24128.5",
+          "runtime.linux-arm.runtime.native.System.IO.Ports": "9.0.0-preview.2.24128.5",
+          "runtime.linux-arm64.runtime.native.System.IO.Ports": "9.0.0-preview.2.24128.5",
+          "runtime.linux-bionic-arm64.runtime.native.System.IO.Ports": "9.0.0-preview.2.24128.5",
+          "runtime.linux-bionic-x64.runtime.native.System.IO.Ports": "9.0.0-preview.2.24128.5",
+          "runtime.linux-musl-arm.runtime.native.System.IO.Ports": "9.0.0-preview.2.24128.5",
+          "runtime.linux-musl-arm64.runtime.native.System.IO.Ports": "9.0.0-preview.2.24128.5",
+          "runtime.linux-musl-x64.runtime.native.System.IO.Ports": "9.0.0-preview.2.24128.5",
+          "runtime.linux-x64.runtime.native.System.IO.Ports": "9.0.0-preview.2.24128.5",
+          "runtime.maccatalyst-arm64.runtime.native.System.IO.Ports": "9.0.0-preview.2.24128.5",
+          "runtime.maccatalyst-x64.runtime.native.System.IO.Ports": "9.0.0-preview.2.24128.5",
+          "runtime.osx-arm64.runtime.native.System.IO.Ports": "9.0.0-preview.2.24128.5",
+          "runtime.osx-x64.runtime.native.System.IO.Ports": "9.0.0-preview.2.24128.5"
+        }
+      },
+      "runtime.osx-arm64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+        "runtimeTargets": {
+          "runtimes/osx-arm64/native/libSystem.IO.Ports.Native.dylib": {
+            "rid": "osx-arm64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "runtime.osx-x64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+        "runtimeTargets": {
+          "runtimes/osx-x64/native/libSystem.IO.Ports.Native.dylib": {
+            "rid": "osx-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "System.IO.Ports/9.0.0-preview.2.24128.5": {
+        "dependencies": {
+          "runtime.native.System.IO.Ports": "9.0.0-preview.2.24128.5"
+        },
+        "runtime": {
+          "lib/net8.0/System.IO.Ports.dll": {
+            "assemblyVersion": "9.0.0.0",
+            "fileVersion": "9.0.24.12805"
+          }
+        },
+        "runtimeTargets": {
+          "runtimes/unix/lib/net8.0/System.IO.Ports.dll": {
+            "rid": "unix",
+            "assetType": "runtime",
+            "assemblyVersion": "9.0.0.0",
+            "fileVersion": "9.0.24.12805"
+          },
+          "runtimes/win/lib/net8.0/System.IO.Ports.dll": {
+            "rid": "win",
+            "assetType": "runtime",
+            "assemblyVersion": "9.0.0.0",
+            "fileVersion": "9.0.24.12805"
+          }
+        }
+      },
+      "PrettyText/1.0.0.0": {
+        "runtime": {
+          "PrettyText.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Sentinel/1.0.0.0": {
+        "runtime": {
+          "Sentinel.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "CalRunrilla/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "NuGet.Package.Builder/1.0.13": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-/XBga8SAYFgDS7a9+HuQOwfiiFDAQG5hPEQBrLsVWvsHWCVBX0Tgxm+7/J5kyEsusDcruYrAIxkCylAhRHE9IQ==",
+      "path": "nuget.package.builder/1.0.13",
+      "hashPath": "nuget.package.builder.1.0.13.nupkg.sha512"
+    },
+    "runtime.android-arm.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-rfUdzVloLVdM2DdWBfl/muti9dQGGjUBCliKFIyOROeRCkCAXcfmCD2rkg1IkVdg5+Qr+BijW+lai3Hye7sX6A==",
+      "path": "runtime.android-arm.runtime.native.system.io.ports/9.0.0-preview.2.24128.5",
+      "hashPath": "runtime.android-arm.runtime.native.system.io.ports.9.0.0-preview.2.24128.5.nupkg.sha512"
+    },
+    "runtime.android-arm64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-ThWX8vjtVoT84LP20rB/UwUqLc42yLoQo73Eluhdpzgh4S2WJjLJB+lwakFfgGor3GgOhd3zj+LHXbM4lmFl9w==",
+      "path": "runtime.android-arm64.runtime.native.system.io.ports/9.0.0-preview.2.24128.5",
+      "hashPath": "runtime.android-arm64.runtime.native.system.io.ports.9.0.0-preview.2.24128.5.nupkg.sha512"
+    },
+    "runtime.android-x64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-uooUAgXw0NzzlLGg4nrIFsDo7HVmJWzRy5MsRj8XamewuyXVvl9Q6NP0KU90yp9M/uuME6COVBCtBCOftXrflw==",
+      "path": "runtime.android-x64.runtime.native.system.io.ports/9.0.0-preview.2.24128.5",
+      "hashPath": "runtime.android-x64.runtime.native.system.io.ports.9.0.0-preview.2.24128.5.nupkg.sha512"
+    },
+    "runtime.android-x86.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-PKAURp9gdKFe8LO2k2xjpVV8XZlmLn+FyL7qAJrndf83L+MXKFT9LEPA1PzVvpnupHvsOdBLxYvwLdy5MBHnFg==",
+      "path": "runtime.android-x86.runtime.native.system.io.ports/9.0.0-preview.2.24128.5",
+      "hashPath": "runtime.android-x86.runtime.native.system.io.ports.9.0.0-preview.2.24128.5.nupkg.sha512"
+    },
+    "runtime.linux-arm.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-uvqDKjyB1bulRaKzOmd/GSAyxyyvnIXSnu/BuLIGXIxiAd799Dyp4MbppNBHrWl6zrsvkVvHeR25ZHX3m7w+NQ==",
+      "path": "runtime.linux-arm.runtime.native.system.io.ports/9.0.0-preview.2.24128.5",
+      "hashPath": "runtime.linux-arm.runtime.native.system.io.ports.9.0.0-preview.2.24128.5.nupkg.sha512"
+    },
+    "runtime.linux-arm64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-SEYqYCRY5z7PqWPJLhomnjf20DsprUtpAq0XFPXPZDH5PbGCzFH2sStkSztF6rxTwz0j4Lbv+v7Tat/gezNqhw==",
+      "path": "runtime.linux-arm64.runtime.native.system.io.ports/9.0.0-preview.2.24128.5",
+      "hashPath": "runtime.linux-arm64.runtime.native.system.io.ports.9.0.0-preview.2.24128.5.nupkg.sha512"
+    },
+    "runtime.linux-bionic-arm64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-WXMglYOwsXdJs8A0E/4/AW+56UEngsDS8r4Ot/kPgkeBVHs7+WDKRrD8bysr+zkyvziNBKOfIvt2WgOdjXORxA==",
+      "path": "runtime.linux-bionic-arm64.runtime.native.system.io.ports/9.0.0-preview.2.24128.5",
+      "hashPath": "runtime.linux-bionic-arm64.runtime.native.system.io.ports.9.0.0-preview.2.24128.5.nupkg.sha512"
+    },
+    "runtime.linux-bionic-x64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-1ZRoLoG5kWQTbn7sNKb1IYB/ThXJuOQ1t9ivsvtXQIFwFux+74F1pdtMfGfddTdV2NnRIWDJc8v/lrq0Rgtvng==",
+      "path": "runtime.linux-bionic-x64.runtime.native.system.io.ports/9.0.0-preview.2.24128.5",
+      "hashPath": "runtime.linux-bionic-x64.runtime.native.system.io.ports.9.0.0-preview.2.24128.5.nupkg.sha512"
+    },
+    "runtime.linux-musl-arm.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-HZnQouMLKgDcmsiWDh+Ld/7V0PZahMPEUDSViGSteifU1CgLtRmptuCHIStCZ5NSpMyHEnkTNuLPwwSOOW1D0w==",
+      "path": "runtime.linux-musl-arm.runtime.native.system.io.ports/9.0.0-preview.2.24128.5",
+      "hashPath": "runtime.linux-musl-arm.runtime.native.system.io.ports.9.0.0-preview.2.24128.5.nupkg.sha512"
+    },
+    "runtime.linux-musl-arm64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-j1FX4u19+n4Cjp5EV4CCejtcsOgroWXDkK2BQRz6PgIf1QmQbL0V6n3CZXlG4gDXpGkMagch0xVHdzmw0XKoeg==",
+      "path": "runtime.linux-musl-arm64.runtime.native.system.io.ports/9.0.0-preview.2.24128.5",
+      "hashPath": "runtime.linux-musl-arm64.runtime.native.system.io.ports.9.0.0-preview.2.24128.5.nupkg.sha512"
+    },
+    "runtime.linux-musl-x64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-J7mBOhJNOnfnR25h7wgGjF32CNbuOEgVvaEyrVbIMR5CnE76mjzUHgC8bi2HWoQfK4S5nvUDFn5MCHWqI6UHzw==",
+      "path": "runtime.linux-musl-x64.runtime.native.system.io.ports/9.0.0-preview.2.24128.5",
+      "hashPath": "runtime.linux-musl-x64.runtime.native.system.io.ports.9.0.0-preview.2.24128.5.nupkg.sha512"
+    },
+    "runtime.linux-x64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-3bLbPB1ofg/Zg6cgPW1yyLd+hgjMtU5Y2sYFKwctsYIXY14/Q2xCL/wQIOaBNSUGRg5kVYOtRUoUgj2Bn/J4qQ==",
+      "path": "runtime.linux-x64.runtime.native.system.io.ports/9.0.0-preview.2.24128.5",
+      "hashPath": "runtime.linux-x64.runtime.native.system.io.ports.9.0.0-preview.2.24128.5.nupkg.sha512"
+    },
+    "runtime.maccatalyst-arm64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-V0G7BR1JMpKnwG72ESkeW5eAEClERZP4aFpTLd9SGYbUfb07CjshpG/zmbbUheAxqqVQCvCQXiqg8GO8cUjc5A==",
+      "path": "runtime.maccatalyst-arm64.runtime.native.system.io.ports/9.0.0-preview.2.24128.5",
+      "hashPath": "runtime.maccatalyst-arm64.runtime.native.system.io.ports.9.0.0-preview.2.24128.5.nupkg.sha512"
+    },
+    "runtime.maccatalyst-x64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-fSsBMA1Inmv/CPQPoobvcjpTZkErGNm+1CQ6scExkzZB89fBDoWrDQrwDj8dVRhm6eRQQakQ1T9+Vp6ur5bYNg==",
+      "path": "runtime.maccatalyst-x64.runtime.native.system.io.ports/9.0.0-preview.2.24128.5",
+      "hashPath": "runtime.maccatalyst-x64.runtime.native.system.io.ports.9.0.0-preview.2.24128.5.nupkg.sha512"
+    },
+    "runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-OuRgCpQ0/HtVbnW1ivOoEoIuVLmr2+5i52xSCXZkKzDbdS2str1SsIJW6ia7fdk9DGXlPqI4DXsBtZRV7fkOOg==",
+      "path": "runtime.native.system.io.ports/9.0.0-preview.2.24128.5",
+      "hashPath": "runtime.native.system.io.ports.9.0.0-preview.2.24128.5.nupkg.sha512"
+    },
+    "runtime.osx-arm64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-2Dtd+Rs58cWFKStk8PisYNIDRZX8mg6yPSuTORD1EN2pKMzmjV51oAPjyUWQPailUXiFHeWaqr2bvgMlQ8Y49w==",
+      "path": "runtime.osx-arm64.runtime.native.system.io.ports/9.0.0-preview.2.24128.5",
+      "hashPath": "runtime.osx-arm64.runtime.native.system.io.ports.9.0.0-preview.2.24128.5.nupkg.sha512"
+    },
+    "runtime.osx-x64.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-6z1UqmtSk/wY2U5qhAe/Q0idHLlwR4uxHdsQM7OPOYChr+y6A6dNjdZp2+JK3ptS5mPO6x9RzYViKPSmunIcfA==",
+      "path": "runtime.osx-x64.runtime.native.system.io.ports/9.0.0-preview.2.24128.5",
+      "hashPath": "runtime.osx-x64.runtime.native.system.io.ports.9.0.0-preview.2.24128.5.nupkg.sha512"
+    },
+    "System.IO.Ports/9.0.0-preview.2.24128.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-SqWlx6h0X2OF7TmTagey40MKu1CGLRdkvfebLM/zeH8I4DYp0AFRsqf2Po0W75dWsQwNIxOaVD4YkGTtg1LYeg==",
+      "path": "system.io.ports/9.0.0-preview.2.24128.5",
+      "hashPath": "system.io.ports.9.0.0-preview.2.24128.5.nupkg.sha512"
+    },
+    "PrettyText/1.0.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Sentinel/1.0.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

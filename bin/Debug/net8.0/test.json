@@ -1,0 +1,16 @@
+{
+  "SERIAL": 
+    {"PORT": "COM4", "BAUDRATE": 115200, "COMMAND": "M"},
+  "WEIGHT": 10000,
+  "AVG": 50,
+  "DEBUG": true,
+  "OPEN": false,
+  "AUTO": false,
+  "RESULTAPP": "notepad++",
+  "DEBUGAPP": "excel",
+  "BARS": [
+    {"ID": 0, "LCS": 3},
+    {"ID": 1, "LCS": 3},
+    {"ID": 2, "LCS": 3}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "CalRunrilla": {
+      "commandName": "Project",
+      "commandLineArgs": "\"D:\\Sentinel\\C#\\CalRunrilla - Leo\\test.json\""
+    }
+  }
+}
