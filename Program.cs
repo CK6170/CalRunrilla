@@ -1,44 +1,21 @@
 ﻿using System;
-using System.IO.Ports;
 using System.Reflection;
-using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using static System.Net.Mime.MediaTypeNames;
-using String = System.String;
 using Style = PrettyText.STYLE;
 using PTConsole = PrettyText.Console;
 using LEO485 = Sentinel.Leo485;
-using System.Xml;
 using Sentinel;
 
 namespace CalRunrilla
 {
     class Program
     {
-        [DllImport("kernel32.dll", ExactSpelling = true)]
-        static extern IntPtr GetConsoleWindow();
-
-        [DllImport("kernel32.dll", SetLastError = true)]
-        static extern bool SetConsoleFont(IntPtr hWnd, uint index);
-
-        [DllImport("kernel32.dll", SetLastError = true)]
-        static extern IntPtr GetStdHandle(int nStdHandle);
-
-        [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
-        static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
-        const int HIDE = 0;
-        const int MAXIMIZE = 3;
-        const int MINIMIZE = 6;
-        const int RESTORE = 9;
-
         const int MAXLCS = 4;
-
         const int WIDTH = 21;
         const int SHIFT = 14;
         const int SHIFTINDEX = 6;
-        const bool DEMO = false;
 
         enum LMR { LEFT = 0, MIDDLE, RIGHT }
         enum FB { FRONT = 0, BACK }
@@ -47,66 +24,61 @@ namespace CalRunrilla
         static string calibmsg = "\nPut {0} on the {1} Bay on the {2} side in the {3} of the Shelf and Press 'C' to continue. Or <ESC> to exit.";
         static string zeromsg = "\nClear the Bay(s) and Press 'C' to continue. Or <ESC> to exit.";
         static string matrixline = Matrix.matrixline;
-
         static int BarsPerRow;
+
         static void Main(string[] args)
         {
-            // Console Setup
             try
             {
-                //Full Screen
-                IntPtr ThisConsole = GetConsoleWindow();
-                ShowWindow(ThisConsole, MAXIMIZE);
                 if (Console.BackgroundColor == ConsoleColor.Black)
                 {
-                    Console.Title = $"Calibrate Runrilla Version: " +
-                        $"              {Assembly.GetExecutingAssembly().GetName().Version}";
+                    Console.Title = $"Calibrate Runrilla Version: {Assembly.GetExecutingAssembly().GetName().Version}";
                     Console.BackgroundColor = ConsoleColor.Black;
                     Console.Clear();
                     Console.CursorVisible = false;
                 }
             }
-            catch { /* That My Window!!!*/ }
+            catch { /* ignore console host specifics */ }
+
             do
             {
                 Console.Clear();
                 BarsPerRow = CalcBarsPerRow(Console.WindowWidth);
                 CalRunrilla(args[0]);
             }
-            while (Next("\n\n\nPress 'R' to Retry, <ESC> to exit", ConsoleKey.R))
-                         ;
+            while (Next("\n\n\nPress 'R' to Retry, <ESC> to exit", ConsoleKey.R));
         }
+
         static void CalRunrilla(string args0)
         {
-            string json = File.ReadAllText(args0);
-            PARAMETERS? parameters = new PARAMETERS();
-            LEO485 Bars = new LEO485();
-            try
-            {               
-                parameters = JsonSerializer.Deserialize<PARAMETERS>(json);
+            BarsPerRow = CalcBarsPerRow(Console.WindowWidth);
 
+            string json = File.ReadAllText(args0);
+            PARAMETERS? parameters;
+            LEO485 Bars = new LEO485();
+
+            try
+            {
+                parameters = JsonSerializer.Deserialize<PARAMETERS>(json);
                 if (parameters == null || parameters.BARS == null)
                     throw new Exception("Json file error");
-             //   PTConsole.PrintJson(parameters, true, true);
             }
             catch (Exception e)
             {
                 PTConsole.WriteLine("\n\n" + e.Message, Style.ERROR);
                 return;
             }
+
             try
-            {   
+            {
                 if (parameters.BARS.Count == 0)
-                {
                     throw new Exception("No Bars defined");
-                }
-                // Setup Bars communication
+
                 Bars = new LEO485(parameters.SERIAL, parameters.BARS);
                 Bars.Open();
 
-                if (!CheckVersion(Bars))
+                if (!CheckVersion(Bars, parameters))
                     PTConsole.WriteLine($"Trying to continue...", Style.MESSAGE);
-
 
                 // Zero Calibration
                 Matrix AD0 = ZeroCalibration(Bars, parameters);
@@ -114,17 +86,20 @@ namespace CalRunrilla
                 Matrix ADV = WeightCalibration(Bars, parameters);
                 // Calculate factors
                 StringBuilder debug = CalcZerosFactors(ADV, AD0, parameters);
+
                 // Add to debug file
                 if (parameters.DEBUG)
                 {
                     string res = DateTime.Now.ToString().Replace(" ", ",") + debug.ToString();
-                    Save2Debug(args0.Replace(".json", "_debug.csv"), res, parameters);
+                    Save2Debug(args0.Replace(".json", "_debug.csv"), res);
                 }
+
                 if (Next("Do you want to flash the bars and save the parameters file? (Y/N)", ConsoleKey.Y, ConsoleKey.N))
                 {
                     Save2JSON(args0.Replace(".json", "_calibrated.json"), parameters);
                     FlashParameters(Bars, parameters);
                 }
+
                 Bars.Close();
             }
             catch (Exception e)
@@ -133,29 +108,28 @@ namespace CalRunrilla
                 Bars.Close();
             }
         }
+
         static bool Next(string message, ConsoleKey next, ConsoleKey exit = ConsoleKey.Escape)
         {
             while (Console.KeyAvailable == true)
                 Console.ReadKey(true);
 
-            ConsoleColor c = Console.ForegroundColor;
             PTConsole.WriteLine(message, Style.MESSAGE);
-            
+
             do
             {
                 ConsoleKey key = Console.ReadKey(true).Key;
-                if (key == next)
-                    return true;
-                if (key == exit)
-                    return false;
+                if (key == next) return true;
+                if (key == exit) return false;
             }
-            while (Console.KeyAvailable == false)
-                                ;
+            while (!Console.KeyAvailable);
+
             return false;
         }
+
         static Matrix ZeroCalibration(LEO485 Bars, PARAMETERS parameters)
         {
-            if (!ShowADC(Bars, zeromsg, parameters.AUTO))
+            if (!ShowADC(Bars, zeromsg))
                 throw new Exception("\nThe process has been cancelled.");
 
             long[] ADs = Averaging(Bars, parameters);
@@ -183,37 +157,45 @@ namespace CalRunrilla
             sb.Replace("{1}", $"{(BAY)(index / 6)}");
             sb.Replace("{2}", $"{(LMR)((index / 2) % 3)}");
             sb.Replace("{3}", $"{(FB)(index % 2)}");
-          
-            if (!ShowADC(Bars, sb.ToString(), parameters.AUTO))
+
+            if (!ShowADC(Bars, sb.ToString()))
                 throw new Exception("\nThe process has been cancelled.");
 
-            //Get Weights
+            // Get Weights
             long[] ADs = Averaging(Bars, parameters);
             return UpdateMatrix(ADV, ADs, index, Bars.nLCs);
         }
-        static void IndexTitle(int num, LEO485 bars)
+        static void IndexTitle(LEO485 bars)
         {
             try
             {
                 int nlcs = bars.nLCs;
+                int num = bars.Count;
                 int cursor = Console.CursorTop;
-                int left, top; 
+                int maxTop = Math.Max(0, Console.BufferHeight - 1);
+                int left, top;
                 for (int i = 0; i < num; i++)
                 {
                     left = (i % BarsPerRow) * WIDTH + SHIFTINDEX;
                     top = cursor + (i / BarsPerRow) * (nlcs + 1);
 
-                    if (top < Console.BufferHeight)
-                        PTConsole.Write($"({i + 1:00}):", Style.INDEX1, left, top);
-             
+                    if (top > maxTop) top = maxTop;
+                    if (top < 0) top = 0;
+
+                    // Title line for the bar
+                    PTConsole.Write($"({i + 1:00}):", Style.INDEX1, left, top);
+
+                    // LC labels should appear UNDER the title; offset by +1
                     int k = 0;
                     for (int j = 0; j < MAXLCS; j++)
                     {
                         if ((bars.Bars[i].LCS & (1 << j)) != 0)
                         {
                             int writeTop = top + k++;
-                            if (writeTop < Console.BufferHeight)
-                                PTConsole.Write($"[{j + 1}]", Style.INDEX2, left + 5, writeTop);
+                            if (writeTop > maxTop) writeTop = maxTop;
+                            if (writeTop < 0) writeTop = 0;
+
+                            PTConsole.Write($"[{j + 1}]", Style.INDEX2, left + 5, writeTop);
                         }
                     }
                 }
@@ -230,7 +212,7 @@ namespace CalRunrilla
                 try
                 {
                     ulong[] bruts = GetBruts(bars, j);
-                    ShowBruts(bruts, j, cursor, Style.AVGING);
+                    ShowBruts(bars, bruts, j, cursor, Style.AVGING);
 
                     for (int i = 0; i < lcs; i++)
                         ADs[j * lcs + i] += (long)bruts[i];
@@ -249,7 +231,7 @@ namespace CalRunrilla
                 try
                 {
                     ulong[] bruts = GetBruts(bars, j);
-                    ShowBruts(bruts, j, cursor, Style.DEBUG);
+                    ShowBruts(bars, bruts, j, cursor, Style.DEBUG);
                 }
                 catch { }
             }
@@ -291,7 +273,7 @@ namespace CalRunrilla
         {
             int nbars = ADs.Length;
             Vector AD = new Vector(nbars);
-            
+
             PTConsole.Write("[Zero]", Style.AVG, 0, -1);
             int cursor = Console.CursorTop;
             nbars /= nlcs;
@@ -305,7 +287,7 @@ namespace CalRunrilla
                     left = (j % BarsPerRow) * WIDTH + SHIFT;
                     top = cursor + i + (j / BarsPerRow) * (nlcs + 1);
                     if (top < Console.BufferHeight)
-                        PTConsole.Write($"{ADs[curr]:0000000000}", Style.AVG, left,top);
+                        PTConsole.Write($"{ADs[curr]:0000000000}", Style.AVG, left, top);
                     AD[curr] = ADs[curr];
                 }
             }
@@ -326,6 +308,7 @@ namespace CalRunrilla
             int nbars = ADs.Length;
             PTConsole.Write($"[{index + 1:0000}]", Style.AVG, 0, -1);
             int cursor = Console.CursorTop;
+
             nbars /= nlcs;
             int curr, left, top;
 
@@ -346,87 +329,86 @@ namespace CalRunrilla
                 Console.CursorTop = newCursorTop;
             return ADC;
         }
-        private static bool ShowADC(LEO485 bars, string message, bool auto = false,
-            ConsoleKey next = ConsoleKey.C, ConsoleKey exit = ConsoleKey.Escape)
+        // Restore the previous "compute entire grid" ShowADC implementation.
+        private static bool ShowADC(LEO485 bars, string message, ConsoleKey next = ConsoleKey.C, ConsoleKey exit = ConsoleKey.Escape)
         {
-            int n = bars.Count;
-            while (Console.KeyAvailable == true)
+            while (Console.KeyAvailable)
                 Console.ReadKey(true);
 
-            PTConsole.WriteLine($"\n{message}", Style.MESSAGE);
-            PTConsole.Write("[Live]",Style.LIVE,0, -1);
-            IndexTitle(n, bars);
+            BarsPerRow = CalcBarsPerRow(Console.BufferWidth);
 
+            Console.CursorTop--;
+            PTConsole.WriteLine($"{message}", Style.MESSAGE);
+            PTConsole.Write("[Live]", Style.LIVE, 0, -1);
+
+            IndexTitle(bars);
+            return ManipulateADC(bars, next, exit);
+        }
+        private static bool ManipulateADC(LEO485 bars, ConsoleKey next = ConsoleKey.C, ConsoleKey exit = ConsoleKey.Escape)
+        {
+            int cursorTop = Console.CursorTop;
             int j = 0;
-            int cursor = Console.CursorTop;
             bool ret = false;
 
             while (true)
             {
-                if (Console.KeyAvailable == true)
+                if (Console.KeyAvailable)
                 {
-                    ConsoleKey key = Console.ReadKey(true).Key;
-
-                    if (key == next)
-                    {
-                        ret = true;
-                        break;
-                    }
-                    if (key == exit)
-                    {
-                        ret = false;
-                        break;
-                    }
+                    var key = Console.ReadKey(true).Key;
+                    if (key == next) { ret = true; break; }
+                    if (key == exit) { ret = false; break; }
                 }
-                ulong[] bruts = GetBruts(bars, j);
-                ShowBruts(bruts, j, cursor);
 
-                if (++j == n)
+                ulong[] bruts = GetBruts(bars, j);
+                ShowBruts(bars, bruts, j, cursorTop);
+
+                if (++j == bars.Count)
                 {
-                    if (auto)
-                    {
-                        ret = true;
-                        break;
-                    }
                     j = 0;
                 }
             }
-            Console.CursorTop = cursor;
+
+            Console.CursorTop = cursorTop;
             return ret;
         }
         static private ulong[] GetBruts(LEO485 bars, int barindex)
         {
-            //List<(int ID, ulong brut)> bruts = new List<(int ID, ulong brut)>();
-
             ulong[] bruts = new ulong[bars.nLCs];
             int tries = 10;
             while (--tries > 0)
             {
-                if (DEMO)
-                {
-                    bruts = DemoBruts(bruts);
-                    break;
-                }
                 if (bars.GetADs(barindex, out bruts))
                     break;
             }
             if (tries == 0)
             {
                 bars.Reboot(barindex);
-                //   throw new Exception("No Response from Bars!");
             }
-            return bruts;//.Select(c => c.brut).ToList().ToArray();
+            return bruts;
         }
-        static private void ShowBruts(ulong[] bruts, int barindex, int position, Style style = Style.LIVE)
+        // Replaced ShowBruts: map bruts to the same active-LC layout IndexTitle uses.
+        static private void ShowBruts(LEO485 bars, ulong[] bruts, int barindex, int position, Style style = Style.LIVE)
         {
-            int nlcs = bruts.Length;
+            int nlcs = bars.nLCs; // total LC slots per bar (layout spacing)
             int left = (barindex % BarsPerRow) * WIDTH + SHIFT;
             int top = position + (barindex / BarsPerRow) * (nlcs + 1);
-            for (int i = 0; i < bruts.Length; i++)
+
+            int maxTop = Math.Max(0, Console.BufferHeight - 1);
+
+            int k = 0; // visual row index for active LCs
+            for (int lcBit = 0; lcBit < MAXLCS; lcBit++)
             {
-                int writeTop = top + i;
-                if (writeTop < Console.BufferHeight)
-                    PTConsole.Write($"{bruts[i]:0000000000}", style, left, writeTop);
+                if ((bars.Bars[barindex].LCS & (1 << lcBit)) != 0)
+                {
+                    // Data rows should be under the title -> offset by +1
+                    int writeTop = top + k;
+                    if (writeTop > maxTop) writeTop = maxTop;
+                    if (writeTop < 0) writeTop = 0;
+
+                    ulong value = (lcBit < bruts.Length) ? bruts[lcBit] : 0UL;
+                    PTConsole.Write($"{value:0000000000}", style, left, writeTop);
+                    k++;
+                }
             }
         }
         private static StringBuilder CalcZerosFactors(Matrix ADV, Matrix AD0, PARAMETERS parameters)
@@ -469,14 +451,14 @@ namespace CalRunrilla
                     RecordData(Style.DEBUG, debug, check, "Check", "#####0.0");
                     PTConsole.WriteLine(matrixline, Style.DEBUG);
                     double norm = (check - W).Norm / parameters.WEIGHT;
-                    
+
                     PTConsole.WriteLine($"Error: {norm:E3}", Style.DEBUG);
                     debug.AppendLine($"Error,{norm:E3}");
                     PTConsole.WriteLine(matrixline, Style.DEBUG);
 
                     PTConsole.WriteLine($"Non-Linearity: {ADI.Norm:E3}", Style.DEBUG);
                     debug.AppendLine($"Non-Linearity,{ADI.Norm:E3}");
-                    PTConsole.WriteLine(matrixline, Style.DEBUG );
+                    PTConsole.WriteLine(matrixline, Style.DEBUG);
                     debug.AppendLine(matrixline);
                 }
                 int nbars = parameters.BARS.Count;
@@ -542,34 +524,43 @@ namespace CalRunrilla
                 sentinel.SERIAL = parameters.SERIAL;
                 sentinel.BARS = parameters.BARS;
 
-                if (!parameters.RESULTAPP.ToLower().Contains("notepad++"))
-                    ProcessFile.KillProcess(parameters.RESULTAPP, file);
-
                 string json = JsonSerializer.Serialize<SENTINEL>(sentinel,
                                 new JsonSerializerOptions() { WriteIndented = true });
 
                 PTConsole.PrintJson<SENTINEL>(json, true, true);
                 File.WriteAllText(file, json);
                 PTConsole.WriteLine(Environment.NewLine + file + " Saved", Style.MESSAGE);
-                
-                if (parameters.OPEN && OperatingSystem.IsWindows())
-                    ProcessFile.RunFile(parameters.RESULTAPP, file);
             }
             catch { throw; }
-        } private static void FlashParameters(LEO485 bars, PARAMETERS? parameters)
+        }
+
+        private static void Save2Debug(string file, string results)
+        {
+            try
+            {
+                string content = String.Empty;
+                if (File.Exists(file))
+                {
+                    content = File.ReadAllText(file);
+                }
+                File.WriteAllText(file, results + content);
+            }
+            catch { throw; }
+        }
+        private static void FlashParameters(LEO485 bars, PARAMETERS? parameters)
         {
             if (parameters == null || parameters.BARS == null || parameters.BARS[0].LC == null)
                 return;
             try
             {
                 int nbars = parameters.BARS.Count;
-                int nlcs = parameters.BARS[0].LC.Count; 
+                int nlcs = parameters.BARS[0].LC.Count;
                 if (!bars.OpenToUpdate())
                     throw new Exception(" Cannot enter to parameters' update mode\n");
 
                 for (int i = 0; i < nbars; i++)
                 {
-                    PTConsole.WriteLine($"\nBAR({i+1})", Style.INDEX1);
+                    PTConsole.WriteLine($"\nBAR({i + 1})", Style.INDEX1);
                     PTConsole.WriteLine($" ID={parameters.BARS[i].ID}", Style.INDEX1);
                     string lcs = ActiveLCs(parameters.BARS[i]).ToString();
                     PTConsole.WriteLine($" LCS={lcs}", Style.INDEX1);
@@ -579,7 +570,7 @@ namespace CalRunrilla
                     double zeravg = 0;
                     for (int j = 0; j < nlcs; j++)
                     {
-                        zero[j] = parameters.BARS[i].LC[j].ZERO; 
+                        zero[j] = parameters.BARS[i].LC[j].ZERO;
                         facs[j] = parameters.BARS[i].LC[j].FACTOR;
                         zeravg += zero[j] * facs[j];
                     }
@@ -598,7 +589,7 @@ namespace CalRunrilla
 
                     if (!bars.Reboot(i))
                         PTConsole.WriteLine(" Cannot reboots Bar", Style.WARNING);
-                    
+
                     if (flashed)
                         PTConsole.WriteLine(" Flashed!", Style.MESSAGE);
                     else
@@ -607,37 +598,67 @@ namespace CalRunrilla
             }
             catch { throw; }
         }
-       
-        private static void Save2Debug(string file, string results, 
-                                                            PARAMETERS parameters)
+
+        private static bool CheckVersion(LEO485 Bars, PARAMETERS? parameters)
         {
+            // Defaults (previous hardcoded values)
+            int expectedId = 12009;
+            int expectedMajor = 1;
+            int expectedMinor = 202;
+
+            // Try to read expected values from parameters.VERSION (preferred) or parameters.SERIAL (fallback).
             try
             {
-                ProcessFile.KillProcess(parameters.DEBUGAPP, file);
-                string content = String.Empty;
-                if (File.Exists(file))
+                if (parameters != null)
                 {
-                    content = File.ReadAllText(file);
+                    if (parameters.VERSION != null)
+                    {
+                        if (parameters.VERSION.ID != 0) expectedId = parameters.VERSION.ID;
+                        if (parameters.VERSION.MAJOR != 0) expectedMajor = parameters.VERSION.MAJOR;
+                        if (parameters.VERSION.MINOR != 0) expectedMinor = parameters.VERSION.MINOR;
+                    }
+                    else if (parameters.SERIAL != null)
+                    {
+                        var s = parameters.SERIAL;
+                        Type sType = s.GetType();
+                        object? val;
+
+                        // ID
+                        val = sType.GetProperty("ID", BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)?.GetValue(s)
+                              ?? sType.GetProperty("Id", BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)?.GetValue(s);
+                        if (val != null && int.TryParse(val.ToString(), out int idv))
+                            expectedId = idv;
+
+                        // MAJOR
+                        val = sType.GetProperty("MAJOR", BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)?.GetValue(s)
+                              ?? sType.GetProperty("Major", BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)?.GetValue(s);
+                        if (val != null && int.TryParse(val.ToString(), out int majv))
+                            expectedMajor = majv;
+
+                        // MINOR (optional)
+                        val = sType.GetProperty("MINOR", BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)?.GetValue(s)
+                              ?? sType.GetProperty("Minor", BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)?.GetValue(s);
+                        if (val != null && int.TryParse(val.ToString(), out int minv))
+                            expectedMinor = minv;
+                    }
                 }
-                File.WriteAllText(file, results + content);
-                if (parameters.OPEN && OperatingSystem.IsWindows())
-                    ProcessFile.RunFile(parameters.DEBUGAPP, file);
             }
-            catch { throw; }
-        }
-        private static bool CheckVersion(LEO485 Bars)
-        {
+            catch
+            {
+                // ignore and use defaults
+            }
+
             int err = 0;
             for (int i = 0; i < Bars.Count; i++)
             {
                 (int ID, int major, int minor) = Bars.GetVersion(i);
-                if (ID != 12009)
-                    throw new Exception($"Wrong Version ID ({ID}) in Bar[{i + 1}]");
-                if (major != 1)
-                    throw new Exception($"Wrong Version major build ({major}) in Bar[{i + 1}]");
-                if (minor != 202)
+                if (ID != expectedId)
+                    throw new Exception($"Wrong Version ID ({ID}) in Bar[{i + 1}] (expected {expectedId})");
+                if (major != expectedMajor)
+                    throw new Exception($"Wrong Version major build ({major}) in Bar[{i + 1}] (expected {expectedMajor})");
+                if (minor != expectedMinor)
                 {
-                    PTConsole.WriteLine($"Wrong Version minor build ({minor}) in Bar[{i + 1}]", Style.WARNING);
+                    PTConsole.WriteLine($"Wrong Version minor build ({minor}) in Bar[{i + 1}] (expected {expectedMinor})", Style.WARNING);
                     err++;
                 }
             }
@@ -657,88 +678,53 @@ namespace CalRunrilla
             }
             return n;
         }
-        private static ulong[] DemoBruts(ulong[] bruts)
-        {
-            Random random = new Random();
-            for (int i = 0; i < bruts.Length; i++)
-                bruts[i] = (ulong)random.NextInt64(150000000, 150030000);
-
-            return bruts;
-        }
         private static int CalcBarsPerRow(int width)
         {
+            if (width <= 0)
+                return 1;
+
+            // Original heuristic: e = width / 22.8 then subtract 0.45 before truncating.
             double e = width / 22.8;
-            return (int)(e - 0.45);
+            int bars = (int)(e - 0.45);
+
+            // Ensure at least one bar per row and avoid negative results.
+            return Math.Max(1, bars);
         }
         private static string Spacing(int nbars)
         {
+            // Produce vertical spacing based on BarsPerRow (keeps original layout behaviour).
             nbars--;
+            if (BarsPerRow <= 0) BarsPerRow = 1;
             nbars /= BarsPerRow;
             nbars++;
             nbars *= 2;
             string spaces = "\n";
             for (int i = 0; i <= nbars; i++)
                 spaces += "\n";
-
             return spaces;
-        }
-        internal static double[][] ToJaggedArray(double[,] twoDimensionalArray)
-        {
-            int rowsFirstIndex = twoDimensionalArray.GetLowerBound(0);
-            int rowsLastIndex = twoDimensionalArray.GetUpperBound(0);
-            int numberOfRows = rowsLastIndex - rowsFirstIndex + 1;
-
-            int columnsFirstIndex = twoDimensionalArray.GetLowerBound(1);
-            int columnsLastIndex = twoDimensionalArray.GetUpperBound(1);
-            int numberOfColumns = columnsLastIndex - columnsFirstIndex + 1;
-
-            double[][] jaggedArray = new double[numberOfRows][];
-            for (int i = 0; i < numberOfRows; i++)
-            {
-                jaggedArray[i] = new double[numberOfColumns];
-
-                for (int j = 0; j < numberOfColumns; j++)
-                {
-                    jaggedArray[i][j] = twoDimensionalArray[i + rowsFirstIndex, j + columnsFirstIndex];
-                }
-            }
-            return jaggedArray;
-        }
-        internal static double[,] To2DArray(double[][] source)
-        {
-            try
-            {
-                int FirstDim = source.Length;
-                int SecondDim = source.GroupBy(row => row.Length).Single().Key; // throws InvalidOperationException if source is not rectangular
-
-                var result = new double[FirstDim, SecondDim];
-                for (int i = 0; i < FirstDim; ++i)
-                    for (int j = 0; j < SecondDim; ++j)
-                        result[i, j] = source[i][j];
-
-                return result;
-            }
-            catch (InvalidOperationException)
-            {
-                throw new InvalidOperationException("The given jagged array is not rectangular.");
-            }
         }
     }
     internal class PARAMETERS
     {
-        public Sentinel.SERIAL? SERIAL {  get; set; }
+        public Sentinel.SERIAL? SERIAL { get; set; }
+        public VERSION? VERSION { get; set; }
         public int WEIGHT { get; set; }
         public int AVG { get; set; }
         public bool DEBUG { get; set; }
-        public bool OPEN { get; set; }
-        public bool AUTO { get; set; }
-        public string? RESULTAPP { get; set; }
-        public string? DEBUGAPP { get; set; }
         public List<Sentinel.BAR>? BARS { get; set; }
     }
+
     internal class SENTINEL
     {
         public Sentinel.SERIAL? SERIAL { get; set; }
         public List<Sentinel.BAR>? BARS { get; set; }
     }
+
+    internal class VERSION
+    {
+        public int ID { get; set; }
+        public int MAJOR { get; set; }
+        public int MINOR { get; set; }
+    }
+
 }

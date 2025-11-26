@@ -2,7 +2,7 @@
   "profiles": {
     "CalRunrilla": {
       "commandName": "Project",
-      "commandLineArgs": "\"D:\\Sentinel\\C#\\CalRunrilla - Leo\\test.json\""
+      "commandLineArgs": "\"D:\\Sentinel\\C#\\CalRunrilla - Leo\\bin\\Debug\\net8.0\\test.json\""
     }
   }
 }

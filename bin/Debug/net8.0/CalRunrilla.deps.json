@@ -8,7 +8,6 @@
     ".NETCoreApp,Version=v8.0": {
       "CalRunrilla/1.0.0": {
         "dependencies": {
-          "NuGet.Package.Builder": "1.0.13",
           "System.IO.Ports": "9.0.0-preview.2.24128.5",
           "PrettyText": "1.0.0.0",
           "Sentinel": "1.0.0.0"
@@ -17,7 +16,6 @@
           "CalRunrilla.dll": {}
         }
       },
-      "NuGet.Package.Builder/1.0.13": {},
       "runtime.android-arm.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
         "runtimeTargets": {
           "runtimes/android-arm/native/libSystem.IO.Ports.Native.so": {
@@ -230,13 +228,6 @@
       "type": "project",
       "serviceable": false,
       "sha512": ""
-    },
-    "NuGet.Package.Builder/1.0.13": {
-      "type": "package",
-      "serviceable": true,
-      "sha512": "sha512-/XBga8SAYFgDS7a9+HuQOwfiiFDAQG5hPEQBrLsVWvsHWCVBX0Tgxm+7/J5kyEsusDcruYrAIxkCylAhRHE9IQ==",
-      "path": "nuget.package.builder/1.0.13",
-      "hashPath": "nuget.package.builder.1.0.13.nupkg.sha512"
     },
     "runtime.android-arm.runtime.native.System.IO.Ports/9.0.0-preview.2.24128.5": {
       "type": "package",

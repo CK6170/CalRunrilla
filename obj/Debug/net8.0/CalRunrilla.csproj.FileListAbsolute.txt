@@ -77,3 +77,4 @@ D:\Sentinel\C#\CalRunrilla - Leo\bin\Debug\net8.0\PrettyText.dll
 D:\Sentinel\C#\CalRunrilla - Leo\bin\Debug\net8.0\PrettyText.pdb
 D:\Sentinel\C#\CalRunrilla - Leo\bin\Debug\net8.0\Sentinel.dll
 D:\Sentinel\C#\CalRunrilla - Leo\bin\Debug\net8.0\Sentinel.pdb
+D:\Sentinel\C#\CalRunrilla - Leo\obj\Debug\net8.0\CalRunrilla.sourcelink.json
